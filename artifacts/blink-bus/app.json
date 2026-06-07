@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "BLINK-BUS",
+    "slug": "blink-bus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "blink-bus",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B7A75"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.blinkbeyond.blinkbus"
+    },
+    "android": {
+      "package": "com.blinkbeyond.blinkbus"
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

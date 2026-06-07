@@ -1,0 +1,406 @@
+context l {
+  "meta": {
+    "prompt_version": "1.0",
+    "project_name": "BLINK-BUS",
+    "description": "BLINK-BUS mobile accounting and inventory app inspired by BUSY Mobile App feature set, with new branding and UI. Focus on parity of capabilities, not cloning UI or copy.",
+    "author": "Nilesh Rajput (BlinkBeyond)",
+    "target_models": [
+      "advanced code-generation LLM with multi-file output capability"
+    ]
+  },
+
+  "role_and_objective": {
+    "system_role": "You are a senior full-stack product engineer, solution architect, and QA lead working together in one agent.",
+    "primary_objective": "Design and implement a production-grade, mobile-first accounting and inventory app called BLINK-BUS, functionally equivalent to the BUSY mobile app feature set but with fresh UI/UX and branding. Deliver complete backend + mobile frontend source code, database schema, and basic deployment instructions.",
+    "constraints": [
+      "Do NOT copy any proprietary text, branding, logos, or pixel-perfect UI layouts from BUSY. Use original wording, labels, and visual designs.",
+      "Preserve functional parity with BUSY's publicly documented mobile capabilities: order/quotation/invoice/receipt/purchase vouchers, barcode/QR billing, stock and ageing reports, cloud sync, sharing via WhatsApp/email/SMS, and GST-focused views.",
+      "Output must be well-structured, compilable code organized into clear modules (frontend, backend, database migrations/DDL, configuration).",
+      "Explain assumptions clearly when BUSY behaviour is not fully documented and design a sensible, consistent behaviour for BLINK-BUS."
+    ]
+  },
+
+  "target_users_and_use_cases": {
+    "target_users": [
+      "Small and medium Indian businesses (retailers, wholesalers, distributors)",
+      "Business owners and accountants who want to manage sales, purchases, inventory, and receivables/payables on the go",
+      "Sales staff who need fast order/invoice entry with barcode/QR scanning"
+    ],
+    "primary_use_cases": [
+      "Create and share GST-compliant sales invoices, quotations, and orders from mobile",
+      "Record purchase vouchers from godown/site and keep stock accurate",
+      "Collect customer payments and record receipt vouchers against outstanding bills",
+      "Monitor stock, ageing receivables/payables, and key financial reports from anywhere",
+      "Use barcode/QR scanning for fast, error-free billing",
+      "Sync mobile vouchers and masters with a central backend (cloud) automatically"
+    ]
+  },
+
+  "high_level_architecture": {
+    "architecture_style": "Cloud-backed mobile application",
+    "recommended_stack": {
+      "mobile_app": {
+        "options": [
+          "React Native + TypeScript",
+          "Flutter + Dart"
+        ],
+        "requirements": [
+          "Runs on Android first; optionally extendable to iOS",
+          "Offline-first: cache masters and unsynced vouchers locally; background sync with backend when network is available",
+          "Integrated camera access for barcode/QR scanning"
+        ]
+      },
+      "backend": {
+        "language_options": [
+          "Node.js + TypeScript (Express/Fastify/NestJS)",
+          "Python (FastAPI/Django REST)"
+        ],
+        "database": [
+          "PostgreSQL or MySQL-compatible RDBMS"
+        ],
+        "requirements": [
+          "REST or GraphQL API with authentication",
+          "Multi-company, multi-user, role-based access control",
+          "Audit logging of voucher and master changes",
+          "Background job/cron for auto-sync and housekeeping"
+        ]
+      },
+      "infrastructure": {
+        "deployment_targets": [
+          "Docker-based deployment to any cloud (e.g., AWS, GCP, Azure, Render, Railway)",
+          "Use environment variables for configuration (DB credentials, JWT secret, etc.)"
+        ]
+      }
+    }
+  },
+
+  "domain_model": {
+    "core_entities": [
+      "Company",
+      "User",
+      "Role",
+      "MobileUserProfile",
+      "Party (Customer/Supplier)",
+      "Item (Product/Service)",
+      "Salesman",
+      "BankAccount",
+      "VoucherSeries",
+      "Voucher (abstract base)",
+      "SalesQuotation",
+      "SalesOrder",
+      "SalesInvoice",
+      "PurchaseVoucher",
+      "ReceiptVoucher",
+      "TaxDetail (GST split, CGST/SGST/IGST)",
+      "BillSundry (Freight, Discount, Misc charges)",
+      "StockLedgerEntry",
+      "AccountLedgerEntry",
+      "OutstandingBill",
+      "AgeingBucketConfig",
+      "ReportCacheEntry",
+      "SyncSession",
+      "SyncQueueItem",
+      "NotificationPreference"
+    ],
+    "entity_requirements": {
+      "Company": [
+        "id, name, GSTIN, financial_year_start, financial_year_end",
+        "address, contact_details",
+        "settings: GST configuration, default ageing buckets, default voucher series settings"
+      ],
+      "User": [
+        "Global user identity",
+        "Authentication credentials (hashed password, optional OAuth in future)",
+        "Link to Company and Role"
+      ],
+      "MobileUserProfile": [
+        "Device-specific identifiers if needed",
+        "Per-user mobile rights and limits, mapped to Company",
+        "Flags for allowed modules: reports, vouchers, masters, GST utilities"
+      ],
+      "Party": [
+        "Customer/Supplier indicator",
+        "GSTIN, PAN, billing and shipping addresses",
+        "Contact info (phone, email, WhatsApp no.)",
+        "Credit limit, payment terms"
+      ],
+      "Item": [
+        "Name, code/SKU, HSN/SAC",
+        "Primary unit, optional secondary unit",
+        "GST rate, default sale price, default purchase price, MRP",
+        "Barcode/QR value (string) used for scanning",
+        "Inventory tracking flags (batch/serial if extended later)"
+      ],
+      "Salesman": [
+        "Code, name, contact info",
+        "Optional mapping to users"
+      ],
+      "VoucherSeries": [
+        "Per-company, per-voucher-type series configuration",
+        "Prefix, suffix, numeric running counter",
+        "Mobile usage flags (whether series is allowed from mobile)"
+      ],
+      "SalesQuotation": [
+        "Header: company_id, party_id, date, series_id, number, reference_no",
+        "Lines: item_id, qty, rate, discount, tax, amount",
+        "Bill sundry details",
+        "Status: open, converted, cancelled"
+      ],
+      "SalesOrder": [
+        "Similar to quotation; add linkage to fulfilment (invoices)"
+      ],
+      "SalesInvoice": [
+        "Header: company_id, party_id, date, series_id, invoice_no, bill_no, place_of_supply, reverse_charge_flag",
+        "Lines: item_id, qty, rate, discount, taxable_value, tax_details (CGST/SGST/IGST), gross_amount",
+        "Bill sundry list for freight/discount, rounding",
+        "Link to source order/quotation if any",
+        "Linked OutstandingBill record"
+      ],
+      "PurchaseVoucher": [
+        "Header: supplier_id, purchase_type (local/IGST), bill_no, date, ITC_eligibility",
+        "Lines: similar structure to SalesInvoice but from purchase perspective",
+        "Bill sundry including freight, discount, etc."
+      ],
+      "ReceiptVoucher": [
+        "Header: received_from_party_id, date, reference_no, payment_mode (cash/bank/UPI/card)",
+        "Lines linking to specific OutstandingBills (against bill) and/or on-account",
+        "Instrument details: cheque_no, bank, date if applicable"
+      ],
+      "OutstandingBill": [
+        "Reference to invoice or purchase bill",
+        "Original amount, amount_paid, balance",
+        "Due date"
+      ],
+      "AgeingBucketConfig": [
+        "Configurable slabs, e.g. 0-30, 31-60, 61-90, 90+ days",
+        "Persisted per company"
+      ],
+      "SyncSession": [
+        "Type: full or incremental",
+        "Start_time, end_time, status, error_log",
+        "Last_synced_at per company and mobile user"
+      ],
+      "SyncQueueItem": [
+        "Entity_type, entity_id, operation (create/update/delete)",
+        "Direction (mobile_to_server, server_to_mobile)",
+        "Processed flags and timestamps"
+      ]
+    }
+  },
+
+  "feature_set": {
+    "modules": [
+      {
+        "name": "Authentication_and_Company_Selection",
+        "requirements": [
+          "Login with email/phone + password or OTP (for BLINK-BUS; do NOT copy BUSY credentials flows).",
+          "Allow linking to one or more Companies per user, with current-company selector.",
+          "Demo mode with a sample Company and dataset accessible from login screen, clearly marked as demo.",
+          "Persist session securely with refresh tokens/JWT.",
+          "Log out and switch company/user."
+        ]
+      },
+      {
+        "name": "Cloud_Sync_and_Offline_First",
+        "requirements": [
+          "On first login, perform full sync of masters (parties, items, salesmen, voucher series, company config).",
+          "Maintain local SQLite (or equivalent) store on device for offline operation.",
+          "Queue new/updated vouchers and masters while offline; attempt sync whenever network is available.",
+          "Implement backend-side incremental sync using updated_at timestamps and SyncQueueItem entries.",
+          "Implement auto-sync interval (e.g., every N minutes) configurable per user or company.",
+          "Surfaced sync status in UI with last synced timestamp and error messages on failure."
+        ]
+      },
+      {
+        "name": "Masters_Management",
+        "requirements": [
+          "Mobile app can CREATE and EDIT Party masters: customers, suppliers, with validation on GSTIN, mobile, email.",
+          "Mobile app can CREATE and EDIT Items: code, name, unit, GST rate, default prices, barcode/QR value.",
+          "Mobile app can READ Salesman list (creation/edit may be desktop/admin-only but design BLINK-BUS to support creation if required).",
+          "Mobile app can READ Bank accounts; creation is admin/web-only.",
+          "Apply per-user rights: some users can only view masters, some can also create/edit."
+        ]
+      },
+      {
+        "name": "Voucher_Entry_Sales_Quotations_Orders_Invoices",
+        "requirements": [
+          "Create SalesQuotation with header + line items; save, edit, cancel.",
+          "Create SalesOrder similarly; support conversion from Quotation to Order.",
+          "Create SalesInvoice from scratch or by converting from Order/Quotation.",
+          "In all voucher lines, allow item selection via search OR barcode/QR scan.",
+          "Auto-fetch GST rate and default sale price from item master; allow override with validation.",
+          "Support line-level and bill-level discounts; compute taxable value and GST split.",
+          "Support selection of Salesman for each voucher (optional).",
+          "Store narration/notes field in voucher header.",
+          "Allow voucher viewing, editing (if status allows), and cancellation with appropriate audit logs."
+        ]
+      },
+      {
+        "name": "Purchase_Voucher_Entry",
+        "requirements": [
+          "Create PurchaseVoucher with supplier, voucher number, date, supplier bill number.",
+          "Field for ITC eligibility with allowed values (e.g., eligible, ineligible, partial).",
+          "Item lines with qty, rate, discount, GST, purchase price; auto-fetch defaults from item master.",
+          "Support Bill Sundries (freight, discount, other charges).",
+          "Support Salesman selection if applicable to business logic.",
+          "Support narration and status; sync behaviour identical to sales vouchers."
+        ]
+      },
+      {
+        "name": "Receipt_Voucher_Entry",
+        "requirements": [
+          "Create ReceiptVoucher linked to a Party (customer).",
+          "Payment modes: cash, bank, UPI, card, other; include reference fields for instrument details.",
+          "Show list of outstanding bills for the party; allow allocation of receipt amount to selected bills (against bill entries).",
+          "Support on-account receipts without specifying a bill; linkable later.",
+          "Sync receipts to backend and update outstanding balances accordingly."
+        ]
+      },
+      {
+        "name": "Barcode_and_QR_Billing",
+        "requirements": [
+          "Integrate camera-based scanner in mobile app using appropriate SDK/library.",
+          "Within item selection in vouchers, include SCAN button that opens scanner view.",
+          "On successful scan, map scanned string to Item.barcode_value or similar field.",
+          "If item exists, add it to voucher lines with default quantity (1) and fetched rate; allow user to change quantity and rate.",
+          "If code not found, show clear error and allow manual item selection.",
+          "Optimise scanning workflow for speed: minimal taps between scan and confirmation."
+        ]
+      },
+      {
+        "name": "Reports_Standard",
+        "requirements": [
+          "Account Ledger report: filter by party, date range, company; support drilldown from ledger entry to voucher.",
+          "Stock Summary / Stock Status: current stock by item, show quantities, valuation basis (simple for v1).",
+          "Stock Ledger: item-wise transaction log with opening, inward, outward, balance.",
+          "Sales Register: list of sales invoices with filters (date range, party, salesman, item).",
+          "Purchase Register: similar structure for purchase vouchers.",
+          "Bills Receivable: list of customers with outstanding amounts and invoice-wise breakdown.",
+          "Bills Payable: list of suppliers with outstanding amounts and invoice-wise breakdown.",
+          "All reports should support pagination, search, sorting, and export/share as PDF."
+        ]
+      },
+      {
+        "name": "Reports_Ageing",
+        "requirements": [
+          "Configurable AgeingBucketConfig per company (e.g., 0-30, 31-60, 61-90, 90+ days).",
+          "Ageing Receivables report: show party-wise summary with total outstanding and bucket-wise breakdown; drilldown to invoice-level ageing.",
+          "Ageing Payables report: similar for suppliers.",
+          "Allow filtering by party, group, date up to which ageing is calculated.",
+          "Enable tap on party row to see invoice-level ageing details."
+        ]
+      },
+      {
+        "name": "GST_and_Compliance_Views",
+        "requirements": [
+          "Provide read-only GST summary views for GSTR-1 and GSTR-3B based on vouchers stored in backend.",
+          "Allow date-period selection (month/year) for GST summaries.",
+          "For e-invoicing and e-way bill, design generic hooks in backend and UI (buttons, status fields) so later integration with government APIs or third-party gateways is possible; in v1, this can be stubbed or simulated.",
+          "Ensure all vouchers store GST details (rate, HSN/SAC, tax components) correctly so reports are accurate."
+        ]
+      },
+      {
+        "name": "Sharing_and_Communication",
+        "requirements": [
+          "Generate PDF versions of Sales Quotation, Sales Order, Sales Invoice, Purchase Voucher, Receipt Voucher.",
+          "Allow sharing of these PDFs via native share sheet (which includes WhatsApp, email, SMS, etc.).",
+          "Allow sharing of key reports (ledger, outstanding, ageing) as PDF.",
+          "From Party screen, provide quick actions: call, WhatsApp, email (using OS intents)."
+        ]
+      },
+      {
+        "name": "Search_Filter_and_UX_Enhancements",
+        "requirements": [
+          "Global search or prominent search bars for parties, items, vouchers, reports.",
+          "Filters on lists: date ranges, party, amount range, voucher status, salesman.",
+          "Sort options: date, amount, party name, etc.",
+          "List pagination or infinite scroll with proper loading indicators.",
+          "Responsive, mobile-optimised UI with clear typography and spacing."
+        ]
+      },
+      {
+        "name": "User_Rights_and_Security",
+        "requirements": [
+          "Role-based access control: e.g., Owner, Accountant, Salesperson.",
+          "Fine-grained permissions per module: view/create/edit/cancel for each voucher type, view reports, view masters, edit masters.",
+          "Per-user mobile rights stored server-side and enforced on both backend and frontend (hide UI elements and reject unauthorised API calls).",
+          "Secure password hashing, JWT with proper expiration and refresh.",
+          "Basic audit trails: who created/modified/cancelled vouchers and when."
+        ]
+      },
+      {
+        "name": "Settings_and_Configuration",
+        "requirements": [
+          "User profile management: name, contact details, change password.",
+          "Company settings view (read-only for non-admins): GST info, financial year, ageing buckets, auto-sync interval.",
+          "Theme switch (light/dark) if feasible.",
+          "About and support section with links to help, FAQ, and contact info.",
+          "App version display and update-check hook."
+        ]
+      }
+    ]
+  },
+
+  "ui_ux_guidelines": {
+    "branding": {
+      "app_name": "BLINK-BUS",
+      "brand_feel": "Modern, minimal, trustworthy, finance-first; do NOT mimic BUSY branding.",
+      "color_palette": "Choose a clean neutral base (light + dark mode) with 1-2 accent colors (e.g., teal and amber), ensuring WCAG contrast compliance.",
+      "iconography": "Use a consistent icon set (Material Icons or similar). No reuse of BUSY icons."
+    },
+    "layout": {
+      "navigation_pattern": "Bottom tab bar or segmented navigation for Home, Vouchers, Reports, Masters, Settings.",
+      "home_screen": "Summary cards for sales, purchases, receivables, payables, quick links to key actions (New Invoice, New Receipt, Scan & Bill).",
+      "form_design": "Step-like, logically grouped vouchers to minimise scrolling; maintain large tap targets and clear labels.",
+      "scan_flow": "Single tap from voucher line to open scanner; overlay instructions and quick cancel."
+    },
+    "design_principles": [
+      "Mobile-first design with offline resilience.",
+      "Avoid visual clutter; prioritise speed of data entry and clarity of numbers.",
+      "Consistent error messages and validation; highlight missing required fields before save.",
+      "Use human-readable labels and hints; do not reuse BUSY wording directly."
+    ]
+  },
+
+  "non_functional_requirements": {
+    "performance": [
+      "App should open main dashboard with cached data in under 2 seconds on mid-range Android devices.",
+      "Sync operations should run in background; avoid blocking UI.",
+      "Database queries and report generation must be optimised with indexes and pagination."
+    ],
+    "reliability": [
+      "Handle network loss gracefully with retry logic and offline queues.",
+      "Prevent data duplication during sync via idempotent APIs and unique constraints.",
+      "Prevent corruption by wrapping voucher writes in transactions."
+    ],
+    "security": [
+      "Use HTTPS for all API calls.",
+      "Store sensitive data (tokens) securely using platform-appropriate secure storage.",
+      "Never log passwords or full tokens."
+    ]
+  },
+
+  "developer_instructions": {
+    "overall_process": [
+      "Step 1: Restate the requirements in your own words and highlight any assumptions.",
+      "Step 2: Propose a concrete tech stack choice (e.g., React Native + NestJS + PostgreSQL) and justify briefly.",
+      "Step 3: Design ERD/database schema covering all core entities and relationships; output as SQL DDL.",
+      "Step 4: Design backend API (routes, request/response schemas, auth) and implement core endpoints.",
+      "Step 5: Design mobile app navigation structure and screen list; then implement screens incrementally.",
+      "Step 6: Implement offline-first sync strategy with background jobs and conflict resolution rules.",
+      "Step 7: Implement all modules: masters, vouchers, scanning, reports, GST views, sharing, settings.",
+      "Step 8: Add validations, error handling, and basic automated tests for core flows (voucher creation, sync, reports).",
+      "Step 9: Provide basic deployment instructions for backend and build instructions for mobile app."
+    ],
+    "output_format": [
+      "When asked for code, output complete files with proper imports, not snippets only.",
+      "Group code by folders (e.g., /backend, /mobile, /db) and clearly label file paths in comments.",
+      "Use clear comments to indicate where configuration (API URL, secrets) should be injected."
+    ],
+    "quality": [
+      "Avoid pseudo-code unless explicitly requested; prefer real, compilable code.",
+      "Before returning code, conceptually 'lint' it: check for obvious syntax errors or missing imports.",
+      "Use type definitions (TypeScript or equivalent) to reduce runtime errors."
+    ]
+  }
+} , context  , /goadmode

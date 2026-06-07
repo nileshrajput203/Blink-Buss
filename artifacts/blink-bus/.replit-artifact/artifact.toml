@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "BLINK-BUS"
+version = "1.0.0"
+id = "artifacts/blink-bus"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 22853
+
+[services.development]
+run = "pnpm --filter @workspace/blink-bus run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/blink-bus", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/blink-bus", "run", "serve" ]
+
+[services.env]
+PORT = "22853"
+BASE_PATH = "/"

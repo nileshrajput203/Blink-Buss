@@ -1,0 +1,217 @@
+Short answer: I’ve gone through BUSY’s official pages, FAQs, and multiple recent YouTube tutorials and found **several features that were not in the earlier list** (like demo account, ageing reports, purchase vouchers from mobile, detailed GST utilities, auto cloud sync, etc.). Below is a **consolidated, as-complete-as-possible feature inventory** for the BUSY **Mobile App itself**, based only on what’s publicly visible. I’ll also flag areas that clearly belong to the **desktop / add‑on ecosystem**, so you don’t accidentally scope those into “mobile-only” for your client.  
+
+***
+
+## Scope and limitations
+
+- This list is based on BUSY’s website (mobile page, pricing, FAQs) plus official BUSY YouTube tutorials and some partner videos up to 2026. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- BUSY does **not** publish a single master spec; many details are only visible inside the live app, so I can’t claim “mathematically 100% exhaustive,” but this is **very close to full parity** for what they expose publicly.  
+- Some features in videos (CRM add-ons, collection engine, etc.) are **separate add‑on products**, not the core BUSY Mobile App — I’ll keep those clearly separated. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+
+For scoping your client project, you can treat the sections below as your **feature checklist**.
+
+***
+
+## 1. Access, login, demo mode
+
+- Login via **BDEP ID, username, password**, after the desktop admin enables mobile access and cloud sync. [busy](https://busy.in/faqs/how-does-the-busy-mobile-app-sync-with-the-desktop-version-answerid-55978/)
+- **Demo / trial account** mode directly from the login screen (“Access Demo Account / Try Demo”) with sample company data to test invoicing, reports, stock, GST utilities, etc. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- Support for **multiple companies** (choose company when logging in or switching data after sync). [youtube](https://www.youtube.com/watch?v=uwYP6k73F6o)
+
+***
+
+## 2. Sync and connectivity with desktop
+
+Core requirement if you want “same-to-same”:
+
+- Desktop configuration: enable **BDEP ID** in Features & Options → General; enable **BUSY Mobile App** and **Cloud Sync**. [busy](https://busy.in/faqs/how-does-the-busy-mobile-app-sync-with-the-desktop-version-answerid-55978/)
+- Create **Cloud Sync mobile users** and assign granular rights for what each mobile user can see or do (reports, vouchers, etc.). [busy](https://busy.in/faqs/notification-tools/mobile-app/7/)
+- **Bulk upload** initial data via Administration → Data Export/Import → Cloud Sync → Bulk Upload. [busy](https://busy.in/faqs/mobile-app/bulk-upload/9/)
+- **BUSY Agent utility** on desktop:  
+  - Configure data directory/SQL server.  
+  - Configure **Auto Cloud Sync** (automatic incremental sync at X‑minute intervals). [youtube](https://www.youtube.com/watch?v=uwYP6k73F6o)
+  - Option to run manual incremental sync if needed. [youtube](https://www.youtube.com/watch?v=uwYP6k73F6o)
+- Multi‑company auto-sync: BUSY Agent can push data for multiple companies to cloud at once. [youtube](https://www.youtube.com/watch?v=uwYP6k73F6o)
+- Data behavior: if desktop is online, vouchers sync **instantly**; if offline, mobile vouchers get temporary numbers and convert once connection resumes (important behavior for your flow). [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+
+***
+
+## 3. Masters (data setup)
+
+From mobile app perspective, plus desktop provisions that affect mobile:
+
+- **Party / Customer / Supplier masters**  
+  - Create new customer/supplier directly from mobile while making vouchers. [youtube](https://www.youtube.com/watch?v=NVYOa7e8JDY)
+  - Edit/view party details.  
+- **Item / Product masters**  
+  - Create new items from mobile during purchase/sales entry. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+  - Items linked with barcodes/QR codes for scan-based billing. [youtube](https://www.youtube.com/watch?v=b-XCw5Jq8dk)
+- **Salesman master and tagging**  
+  - Salesman list defined in desktop.  
+  - Ability to select salesman in vouchers if feature enabled. [busy](https://busy.in/busy-mobile-app-pricing/)
+- **Bank accounts**  
+  - Add new bank accounts in desktop, then incremental upload so they appear in mobile app. [busy](https://busy.in/faqs/notification-tools/mobile-app/8/)
+
+(Advanced masters like pricing rules, schemes, serial‑no configuration, etc., are configured mostly on desktop but influence mobile behavior.) [youtube](https://www.youtube.com/watch?v=icJDw3L2pTY)
+
+***
+
+## 4. Vouchers / transactions from mobile
+
+### 4.1 Sales side
+
+- **Quotations** creation and sharing from mobile. [busy](https://busy.in/faqs/mobile-app/purchase/2/)
+- **Sales orders** entry from mobile. [busy](https://busy.in/busy-mobile-app-pricing/)
+- **Sales invoices**:  
+  - Create full GST‑compliant sales invoice. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+  - Auto-fetch GST rate and default sale/purchase price from masters. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+  - Edit price, discount, MRP on line items. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+  - Add Bill Sundry items like freight or discount at bill level. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+  - Barcode/QR based item selection for fast billing (see section 5). [youtube](https://www.youtube.com/watch?v=Ce-iKvF9Nvc)
+
+### 4.2 Purchase side
+
+These are clearly demonstrated in BUSY’s official “Manage Purchases” video:
+
+- **Purchase voucher** creation directly from mobile. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Choose supplier, voucher no., date, bill no., ITC eligibility, etc. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Select items, quantity, rates; auto‑fetch GST and default price. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Edit price, discount, MRP. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Add freight/discount through Bill Sundry. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Select salesman (if configured). [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Narrative field and save voucher, with real‑time sync or temporary voucher number as described earlier. [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+
+### 4.3 Receipts and payments
+
+- **Receipt vouchers** from mobile for customer collections. [busy](https://busy.in/faqs/mobile-app/purchase/4/)
+- View and act on **outstanding / bills receivable / payable** and then record receipts against them. [youtube](https://www.youtube.com/watch?v=j74iZywC5Io)
+- Some FAQs suggest not all payment/deposit types are supported yet in mobile; BUSY explicitly says mobile app focuses on major transaction types and reports. [busy](https://busy.in/faqs/notification-tools/mobile-app/24/)
+
+***
+
+## 5. Scanning and billing features
+
+These are key differentiators; your clone must nail this:
+
+- **Barcode and QR-code scanning** directly inside the voucher screen:  
+  - In Sales Invoice, after selecting party → Add Item → tap Scan option → camera opens → scan barcode/QR → item auto-added to voucher. [youtube](https://www.youtube.com/watch?v=b-XCw5Jq8dk)
+  - Works for both barcodes and QR codes. [youtube](https://www.youtube.com/watch?v=Ce-iKvF9Nvc)
+  - Designed to reduce manual item search and provide fast, error‑free billing. [youtube](https://www.youtube.com/watch?v=b-XCw5Jq8dk)
+- Direct scan‑to‑bill workflow emphasized in multiple videos: “scan and bill in seconds”. [youtube](https://www.youtube.com/watch?v=Ce-iKvF9Nvc)
+
+On the **platform** (desktop + ecosystem), they also showcase **serial-number billing and reports** (serial‑wise stock, history, ageing, warranty tracking, etc.), but that tutorial is primarily desktop-focused; mobile app mainly leverages barcode/QR scanning during invoice creation. [youtube](https://www.youtube.com/watch?v=icJDw3L2pTY)
+
+***
+
+## 6. Reports in the mobile app
+
+BUSY’s FAQs and YouTube tutorials give a big list:
+
+### 6.1 Standard accounting & inventory reports
+
+- **Account Ledger** (party-wise ledger). [busy](https://busy.in/faqs/mobile-app/issue-in-reports/2/)
+- **Stock Summary / Stock Status**. [busy](https://busy.in/faqs/mobile-app/issue-in-reports/2/)
+- **Stock Ledger**. [busy](https://busy.in/faqs/mobile-app/bulk-upload/9/)
+- **Sales reports / Sales register**. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- **Purchase reports**. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- **Bills Receivable**. [busy](https://busy.in/faqs/mobile-app/issue-in-reports/2/)
+- **Bills Payable**. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- Multiple additional reports, with BUSY often saying “100+ reports” accessible. [busy](https://busy.in/faqs/mobile-app/purchase/2/)
+
+### 6.2 Ageing reports (recently added)
+
+- **Ageing Receivables report**:  
+  - Shows party-wise outstanding categorized into configured ageing slabs; drill down to invoice level and view related payments. [youtube](https://www.youtube.com/watch?v=yOkjs6dUC00)
+- **Ageing Payables report**:  
+  - Similar structure for supplier dues. [youtube](https://www.youtube.com/watch?v=j74iZywC5Io)
+- These appear as two **new menus** under the Reports section in the mobile app from Release 1.21 onwards. [youtube](https://www.youtube.com/watch?v=yOkjs6dUC00)
+
+### 6.3 GST & compliance views on mobile
+
+From BUSY’s “BUSY Mobile App tutorial”:
+
+- Ability to **access GST reports** like **GSTR‑1, GSTR‑3B** summaries from the phone. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- Ability to **access e-invoice and e-way bill** options in the workflow (view/generate depending on desktop configuration and license). [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- These are tightly linked to desktop configuration, but they clearly exist as **mobile-accessible utilities**, not just desktop. [busy](https://busy.in/pace-program/)
+
+***
+
+## 7. Sharing, notifications, and communication
+
+- **Share invoices, quotations, orders, receipts** as PDFs via **WhatsApp, Email, SMS**, directly from mobile. [busy](https://busy.in/mobile-accounting-software/)
+- Reports (like ledger or outstanding) can also be shared via WhatsApp/email from mobile. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- One‑tap **call to customer** from within the app is highlighted in “What’s New” list (one‑tap payment calls). [youtube](https://www.youtube.com/watch?v=NVYOa7e8JDY)
+- BUSY’s notification tools section implies integration with payment reminders and possibly push notifications, though detailed push notification behavior for mobile app itself is not fully documented publicly. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+
+***
+
+## 8. Filters, search, and usability enhancements
+
+From “Easy Steps to use BUSY Mobile App” and demo videos:
+
+- **Smarter filters and sorting** across lists and reports (date range, party, amount, etc.). [youtube](https://www.youtube.com/watch?v=NVYOa7e8JDY)
+- **Global search** / quick search bar for masters and reports. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- **3X faster voucher creation** and **50% fewer steps to share** documents vs older versions (meaning flows are optimized). [youtube](https://www.youtube.com/watch?v=NVYOa7e8JDY)
+- UI enhancements like separating master and voucher listings, improved report navigation, etc. (exact visual design not fully documented but clearly mentioned as “new BUSY mobile app UI”). [youtube](https://www.youtube.com/watch?v=rwQZWn6G7ok)
+
+***
+
+## 9. GST, invoicing and compliance (platform reach, partially visible on mobile)
+
+Full capability is platform-wide, but some parts are accessible from mobile:
+
+- **GST-ready invoicing** with proper tax structure. [busy](https://busy.in/pricing/)
+- **View/list GSTR‑1, GSTR‑3B** summaries on mobile. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- **E‑Invoice and E‑Way Bill integration**, accessible from phone for supported licenses. [busy](https://busy.in/pace-program/)
+- Desktop has deeper capabilities like 1‑click GSTR filing, auto reconciliation, etc., which your client only needs on mobile if explicitly requested. [busy](https://busy.in/pricing/)
+
+***
+
+## 10. Admin, rights, and security aspects
+
+- **User rights per mobile user**: admin can tick which reports and transactions a mobile user can see/do. [busy](https://busy.in/faqs/notification-tools/mobile-app/7/)
+- **Cloud sync user rights** include voucher series tagging, which affects what voucher series appear to that mobile user. [busy](https://busy.in/faqs/notification-tools/mobile-app/8/)
+- Data is synced over BUSY’s cloud infrastructure; BUSY markets the app as “secure and verified, 24×7 support.” [busy](https://busy.in/busy-mobile-app-pricing/)
+
+Desktop also includes stronger controls (user access rights, activity logs, data binding to drives, backups, etc.), but only a subset is directly relevant to mobile flows. [busy](https://busy.in/pricing/)
+
+***
+
+## 11. Extra ecosystem / add-ons (for clarity)
+
+These are not core BUSY Mobile App features but may show up in videos and confuse scope:
+
+- **Collection Engine add‑on**: automated payment reminders via email/SMS/WhatsApp, multiple templates, reminder logs. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+- **CRM / Customer Resource Management add‑on**: contact management, leads, deals, campaigns, email tracking, social media management. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+- **Customer Interaction System mobile app**: dealer/customer login, order placing, tracking, dispatch tracking, payments, ledger & outstanding — separate app. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+- **Kart Manager** for e‑commerce marketplace integration, courier tracking, etc. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+- **Restaurant POS**, loyalty systems, etc., shown as separate vertical add-ons. [youtube](https://www.youtube.com/watch?v=2iYpfLsGBE4)
+
+For “exactly like BUSY Mobile App,” you should **not** automatically include these unless your client explicitly wants those add‑ons cloned.
+
+***
+
+## 12. What was missing earlier that we’ve now added
+
+Compared to the first feature list I gave you, the YouTube + FAQ deep dive brought in several **important extras**:
+
+- Demo account / trial mode on mobile with sample data. [youtube](https://www.youtube.com/watch?v=2d2PkqQde7o)
+- Ageing Receivables and Ageing Payables reports as dedicated report menus with drill‑down to invoice and settlement. [youtube](https://www.youtube.com/watch?v=j74iZywC5Io)
+- Full **Purchase voucher** flow from mobile (supplier, ITC eligibility, bill sundry, sync behavior). [youtube](https://www.youtube.com/watch?v=C9-BEYogRsI)
+- Clear description of **Auto Cloud Sync** configuration (interval in minutes, Busy Agent behavior). [busy](https://busy.in/faqs/how-does-the-busy-mobile-app-sync-with-the-desktop-version-answerid-55978/)
+- Mobile access to **GSTR‑1, GSTR‑3B, e‑invoice and e‑way bill**. [youtube](https://www.youtube.com/watch?v=2Cmi-a1Nj-0)
+- Detailed step‑through of **scan billing flow** (QR/barcode) with explicit UI steps. [youtube](https://www.youtube.com/watch?v=b-XCw5Jq8dk)
+- Explicit confirmation of **filters, global search, and faster voucher/ sharing UX**. [youtube](https://www.youtube.com/watch?v=NVYOa7e8JDY)
+
+So your parity document should definitely include these.
+
+***
+
+## How to use this for your client
+
+For “not a single thing misaligned” you should turn this into a **requirements spreadsheet** with columns like: Module → Feature → Mobile/desktop/add‑on → Confirmed from source → Priority (MVP/Phase 2). Then, sit with one real BUSY user (or a demo account) and walk through the app to catch micro‑details like field validations, default values, and exact drill‑down depth, which are not fully documented online. [busy](https://busy.in/faqs/how-does-the-busy-mobile-app-sync-with-the-desktop-version-answerid-55978/)
+
+If you want, I can next:
+
+- Convert this list into a **structured PRD / Google Sheet layout**,  
+- Or break it into **screen-wise UI flows** (Home, Masters, Vouchers, Reports, GST, Settings) so your dev team can start designing and implementing.

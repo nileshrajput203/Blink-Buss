@@ -1,0 +1,15 @@
+The PRD is genuinely well-constructed — domain model is thorough, the module list achieves solid BUSY-parity on paper, and the constraints around IP are well-framed. But there are **44 identifiable gaps** across four tiers, from outright blockers to market-differentiating additions.
+
+Biggest critical miss: **Payment Voucher (outgoing) is completely absent.** `ReceiptVoucher` handles incoming customer payments — but there's no corresponding module for paying suppliers. That's the entire accounts-payable disbursement workflow missing from the spec.
+
+Four architectural warnings worth fixing before any code is written:
+
+**Sync conflict resolution is undefined.** `SyncQueueItem` and `SyncSession` entities exist in the domain model, but the PRD never specifies the actual policy — last-write-wins? server-wins for vouchers, merge for masters? This decision cascades through the entire sync engine. Without it, developers will make conflicting assumptions and you'll have data corruption.
+
+**VoucherSeries annual reset is unaddressed.** Invoice numbers in India must reset on April 1 at the start of each financial year (GSTN requires invoice numbering to be per-FY). The `VoucherSeries` entity exists but the spec has no mention of FY-based counter resets, year-boundary edge cases, or how in-flight vouchers are handled at transition.
+
+**Indian locale is entirely absent.** No mention of `₹1,23,456` lakh/crore comma formatting, `DD/MM/YYYY` date format, IST as default timezone, or INR symbol handling. These need to be in the spec before any frontend number-rendering work starts.
+
+**e-Invoice is not optional.** The PRD treats IRN generation via the NIC portal as a "stub or simulated" future hook. For the target SMB segment above ₹5 crore turnover, generating an Invoice Reference Number is a statutory mandate — not a nice-to-have. The backend architecture needs to account for NIC API integration from v1, even if the UI surfaces it progressively.
+
+Full breakdown of all 44 gaps across four tiers in the widget:
